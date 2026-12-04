@@ -198,29 +198,29 @@ Rule-based NLP engine that parses fitness prompts and recommends workout videos 
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/stats-dark.svg?v=4" />
-  <img alt="GitHub stats" src="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/stats.svg?v=4" width="398" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/stats-dark.svg?v=5" />
+  <img alt="GitHub stats" src="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/stats.svg?v=5" width="398" />
 </picture>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/top-langs-dark.svg?v=4" />
-  <img alt="Top languages" src="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/top-langs.svg?v=4" width="398" />
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/streak-dark.svg?v=4" />
-  <img alt="GitHub streak" src="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/streak.svg?v=4" width="850" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/top-langs-dark.svg?v=5" />
+  <img alt="Top languages" src="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/top-langs.svg?v=5" width="398" />
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/activity-graph-dark.svg?v=4" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/activity-graph.svg?v=4" />
-  <img alt="Contribution activity graph" src="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/activity-graph.svg?v=4" width="850" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/streak-dark.svg?v=5" />
+  <img alt="GitHub streak" src="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/streak.svg?v=5" width="850" />
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/github-snake-dark.svg?v=4" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/github-snake.svg?v=4" />
-  <img alt="Contribution snake" src="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/github-snake.svg?v=4" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/activity-graph-dark.svg?v=5" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/activity-graph.svg?v=5" />
+  <img alt="Contribution activity graph" src="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/activity-graph.svg?v=5" width="850" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/github-snake-dark.svg?v=5" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/github-snake.svg?v=5" />
+  <img alt="Contribution snake" src="https://raw.githubusercontent.com/AdeMaq/AdeMaq/output/github-snake.svg?v=5" />
 </picture>
 
 </div>

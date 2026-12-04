@@ -58,6 +58,9 @@ SKILLS = [
 ]
 
 PROJECTS = [
+    ("teamsync", "TeamSync", "React · Node.js · Express · MongoDB · Socket.IO", "https://github.com/AdeMaq/teamsync",
+     "Remote-team workspace SaaS: workspaces, projects, Kanban tasks, real-time chat and a progress dashboard. "
+     "Layered modular architecture with JWT auth.", "IN DEVELOPMENT"),
     ("rentall", "RentAll", ".NET · Angular · Stripe", "https://github.com/AdeMaq/RentAll",
      "Peer-to-peer rental marketplace with availability tracking and booking calendars. Stripe-secured deposits, "
      "JWT authentication, Swagger-documented REST APIs."),
@@ -218,12 +221,18 @@ def skills_card(t):
     return frame(W, y - 4, t, "k", body)
 
 
-def project_card(pid, name, stack, desc, t):
+def project_card(pid, name, stack, desc, t, badge=None):
     w = 398
     tl = wrap(desc, 56)[:3]
+    tag = ""
+    if badge:
+        bw = len(badge) * 6.4 + 16
+        tag = (f'<rect x="{w - 26 - bw:.1f}" y="21" width="{bw:.1f}" height="17" fill="{t["tile"]}" stroke="{t["accent"]}"/>'
+               f'<text x="{w - 26 - bw / 2:.1f}" y="33" fill="{t["accent"]}" font-size="8.5" font-weight="700" '
+               f'letter-spacing="1.2" text-anchor="middle">{badge}</text>')
     body = (f'<g class="a"><text x="26" y="33" fill="{t["title"]}" font-size="13" font-weight="700" letter-spacing="1.2"'
             f'{glow_attr(t, pid)}>{escape(name.upper())}</text>'
-            f'<line x1="26" y1="44" x2="{w - 26}" y2="44" stroke="{t["edge"]}" stroke-opacity=".35"/>'
+            f'{tag}<line x1="26" y1="44" x2="{w - 26}" y2="44" stroke="{t["edge"]}" stroke-opacity=".35"/>'
             f'<rect x="26" y="43" width="46" height="2" fill="url(#ac{pid})"/>'
             f'<text x="26" y="64" fill="{t["accent"]}" font-size="9.5" letter-spacing=".6">{escape(stack)}</text></g>'
             f'<g class="a" style="animation-delay:.12s">' + text_lines(tl, 26, 88, t, lh=15) + "</g>"
@@ -256,8 +265,8 @@ def main():
             write(f"h-{key}", dark, section_header(label, ic, i, t))
         for n, e in enumerate(EXPERIENCE):
             write(f"exp-{n}", dark, experience_card(e, t, n))
-        for pid, name, stack, url, desc in PROJECTS:
-            write(f"proj-{pid}", dark, project_card(pid, name, stack, desc, t))
+        for pid, name, stack, url, desc, *badge in PROJECTS:
+            write(f"proj-{pid}", dark, project_card(pid, name, stack, desc, t, badge[0] if badge else None))
 
 
 if __name__ == "__main__":

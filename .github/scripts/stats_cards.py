@@ -91,14 +91,14 @@ def stats_card(u, t):
              ("people", c["totalRepositoriesWithContributedCommits"], "CONTRIBUTED TO")]
     body = ""
     for i, (ic, v, label) in enumerate(tiles):
-        x, y = 26 + (i % 2) * 186, 58 + (i // 2) * 46
+        x, y = 26 + (i % 2) * 186, 60 + (i // 2) * 54
         body += (f'<g class="a" style="animation-delay:{.1 + i * .08:.2f}s">'
-                 f'<rect x="{x}" y="{y}" width="174" height="38" fill="{t["tile"]}" stroke="{t["edge"]}" stroke-opacity=".3"/>'
-                 f'<rect x="{x}" y="{y}" width="3" height="38" fill="{t["accent"]}"/>'
-                 f'{icon(ic, x + 13, y + 11, t["accent"])}'
-                 f'<text x="{x + 38}" y="{y + 17}" fill="{t["title"]}" font-size="15" font-weight="700"{glow_attr(t, "s")}>{v:,}</text>'
-                 f'<text x="{x + 38}" y="{y + 30}" fill="{t["muted"]}" font-size="8.5" letter-spacing="1.2">{label}</text></g>')
-    return frame(398, 204, t, "s", body, "SYS//OVERVIEW", "chip")
+                 f'<rect x="{x}" y="{y}" width="174" height="46" fill="{t["tile"]}" stroke="{t["edge"]}" stroke-opacity=".3"/>'
+                 f'<rect x="{x}" y="{y}" width="4" height="46" fill="{t["accent"]}"/>'
+                 f'{icon(ic, x + 12, y + 13, t["accent"], 20)}'
+                 f'<text x="{x + 42}" y="{y + 21}" fill="{t["title"]}" font-size="19" font-weight="700"{glow_attr(t, "s")}>{v:,}</text>'
+                 f'<text x="{x + 42}" y="{y + 37}" fill="{t["muted"]}" font-size="10" letter-spacing="1">{label}</text></g>')
+    return frame(398, 232, t, "s", body, "SYS//OVERVIEW", "chip")
 
 
 def langs_card(u, t):
@@ -120,17 +120,17 @@ def langs_card(u, t):
     while len(segs) < n_seg:
         segs.append(colors[top[-1][0]] if top else t["track"])
     body = '<g class="a" style="animation-delay:.1s">' + "".join(
-        f'<rect x="{26 + i * sw:.1f}" y="56" width="{sw - 1.6:.1f}" height="11" fill="{col}"/>' for i, col in enumerate(segs)) + "</g>"
+        f'<rect x="{26 + i * sw:.1f}" y="58" width="{sw - 1.6:.1f}" height="13" fill="{col}"/>' for i, col in enumerate(segs)) + "</g>"
     for i, (n, v) in enumerate(top):
-        cx, cy = 26 + (i % 2) * 186, 92 + (i // 2) * 32
+        cx, cy = 26 + (i % 2) * 186, 102 + (i // 2) * 40
         pct = 100 * v / whole
         body += (f'<g class="a" style="animation-delay:{.2 + i * .07:.2f}s">'
-                 f'<rect x="{cx}" y="{cy - 9}" width="8" height="8" fill="{colors[n]}"/>'
-                 f'<text x="{cx + 15}" y="{cy - 1}" fill="{t["text"]}" font-size="11" font-weight="700">{escape(n)}</text>'
-                 f'<text x="{cx + 174}" y="{cy - 1}" fill="{t["accent"]}" font-size="10.5" text-anchor="end">{pct:.1f}%</text>'
-                 f'<rect x="{cx}" y="{cy + 6}" width="174" height="2.5" fill="{t["track"]}"/>'
-                 f'<rect class="g" x="{cx}" y="{cy + 6}" width="{174 * pct / 100:.1f}" height="2.5" fill="{colors[n]}"/></g>')
-    return frame(398, 204, t, "l", body, "SYS//LANGUAGES", "chip")
+                 f'<rect x="{cx}" y="{cy - 10}" width="10" height="10" fill="{colors[n]}"/>'
+                 f'<text x="{cx + 18}" y="{cy - 1}" fill="{t["text"]}" font-size="13" font-weight="700">{escape(n)}</text>'
+                 f'<text x="{cx + 174}" y="{cy - 1}" fill="{t["accent"]}" font-size="12.5" font-weight="700" text-anchor="end">{pct:.1f}%</text>'
+                 f'<rect x="{cx}" y="{cy + 8}" width="174" height="3.5" fill="{t["track"]}"/>'
+                 f'<rect class="g" x="{cx}" y="{cy + 8}" width="{174 * pct / 100:.1f}" height="3.5" fill="{colors[n]}"/></g>')
+    return frame(398, 232, t, "l", body, "SYS//LANGUAGES", "chip")
 
 
 def streak_card(u, t):
@@ -144,11 +144,11 @@ def streak_card(u, t):
     body = ""
     for x, v, label, rng in ((140, cal["totalContributions"], "TOTAL CONTRIBUTIONS", span(first, last)),
                              (710, best, "LONGEST STREAK", span(bs, be) if best else "-")):
-        body += (f'<g class="a"><text x="{x}" y="92" fill="{t["title"]}" font-size="32" font-weight="700" '
+        body += (f'<g class="a"><text x="{x}" y="94" fill="{t["title"]}" font-size="40" font-weight="800" '
                  f'text-anchor="middle"{glow_attr(t, "k")}>{v:,}</text>'
-                 f'<text x="{x}" y="114" fill="{t["text"]}" font-size="10.5" font-weight="700" letter-spacing="1.6" '
+                 f'<text x="{x}" y="118" fill="{t["text"]}" font-size="12.5" font-weight="800" letter-spacing="1.6" '
                  f'text-anchor="middle">{label}</text>'
-                 f'<text x="{x}" y="132" fill="{t["muted"]}" font-size="10" text-anchor="middle">{rng}</text></g>')
+                 f'<text x="{x}" y="136" fill="{t["muted"]}" font-size="11.5" text-anchor="middle">{rng}</text></g>')
     cx, cy = 425, 96
     body += (f'<g class="a"><circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{t["track"]}" stroke-width="7" stroke-dasharray="2.2 3"/>'
              f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="url(#ack)" stroke-width="7" '
@@ -158,13 +158,13 @@ def streak_card(u, t):
              f'style="--c:{circ:.1f};--o:{off:.1f};stroke-dashoffset:{off:.1f};animation:ring 1.2s ease-out both" '
              f'transform="rotate(-90 {cx} {cy})" stroke-linecap="butt"{glow_attr(t, "k")}/>'
              f'{icon("flame", cx - 8, cy - 30, t["accent"], 16)}'
-             f'<text x="{cx}" y="{cy + 8}" fill="{t["title"]}" font-size="25" font-weight="700" text-anchor="middle"{glow_attr(t, "k")}>{cur}</text>'
-             f'<text x="{cx}" y="{cy + 22}" fill="{t["muted"]}" font-size="8.5" letter-spacing="1.5" text-anchor="middle">DAYS</text>'
-             f'<text x="{cx}" y="{cy + 58}" fill="{t["text"]}" font-size="10.5" font-weight="700" letter-spacing="1.6" text-anchor="middle">CURRENT STREAK</text>'
-             f'<text x="{cx}" y="{cy + 74}" fill="{t["muted"]}" font-size="10" text-anchor="middle">{span(cs, ce)}</text></g>')
+             f'<text x="{cx}" y="{cy + 8}" fill="{t["title"]}" font-size="28" font-weight="800" text-anchor="middle"{glow_attr(t, "k")}>{cur}</text>'
+             f'<text x="{cx}" y="{cy + 22}" fill="{t["muted"]}" font-size="10" letter-spacing="1.5" text-anchor="middle">DAYS</text>'
+             f'<text x="{cx}" y="{cy + 58}" fill="{t["text"]}" font-size="12.5" font-weight="800" letter-spacing="1.6" text-anchor="middle">CURRENT STREAK</text>'
+             f'<text x="{cx}" y="{cy + 74}" fill="{t["muted"]}" font-size="11.5" text-anchor="middle">{span(cs, ce)}</text></g>')
     for x in (285, 565):
         body += f'<line x1="{x}" y1="62" x2="{x}" y2="162" stroke="{t["edge"]}" stroke-opacity=".3" stroke-dasharray="3 4"/>'
-    return frame(850, 190, t, "k", body, "SYS//STREAK", "flame")
+    return frame(850, 200, t, "k", body, "SYS//STREAK", "flame")
 
 
 if __name__ == "__main__":

@@ -6,11 +6,11 @@ Edit the DATA block below, re-run, commit the regenerated SVGs.
 import os
 import sys
 
-from hud import THEMES, chips, escape, frame, glow_attr, icon, wrap
+from hud import THEMES, brand, chips, escape, frame, glow_attr, icon, wrap
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "assets"
 W = 850
-CHAR = 6.3  # px per character at font-size 10.5
+CHAR = 7.2  # px per character at font-size 12
 
 # ----------------------------------------------------------------------------- DATA
 SPOTLIGHT = dict(
@@ -26,7 +26,8 @@ SPOTLIGHT = dict(
         ("INTEGRATIONS", "Google Maps geolocation, Firebase Cloud Messaging push notifications and an "
                          "Azure-ready deployment design."),
     ],
-    tech=["ASP.NET Core", ".NET MAUI", "Angular", "SQL Server", "Firebase", "Google Maps", "Azure"],
+    tech=[("dotnet", "ASP.NET Core"), ("dotnet", ".NET MAUI"), ("angular", "Angular"), ("sqlserver", "SQL Server"),
+          ("firebase", "Firebase"), ("googlemaps", "Google Maps"), ("azure", "Azure")],
 )
 
 EXPERIENCE = [
@@ -48,13 +49,19 @@ EXPERIENCE = [
          ]),
 ]
 
-SKILLS = [
-    ("LANGUAGES", ["C#", "TypeScript", "JavaScript", "Python", "C++", "SQL", "Kotlin"]),
-    ("FRONTEND & MOBILE", ["Angular", "React", "Redux", ".NET MAUI", "Blazor WASM", "Bootstrap"]),
-    ("BACKEND & DATA", ["ASP.NET Core", "Node.js", "Express.js", "SignalR", "SQL Server", "PostgreSQL",
-                        "MySQL", "MongoDB", "TypeORM"]),
-    ("TOOLS & PRACTICES", ["Git / GitHub", "Docker", "Jenkins", "Postman", "Swagger", "Figma", "Clean Architecture",
-                           "REST APIs", "JWT", "Agile / Scrum", "CI/CD"]),
+SKILLS = [  # (category, [(icon slug, label)])
+    ("LANGUAGES", [("csharp", "C#"), ("typescript", "TypeScript"), ("javascript", "JavaScript"), ("python", "Python"),
+                   ("cplusplus", "C++"), ("kotlin", "Kotlin"), ("sql", "SQL")]),
+    ("FRONTEND & MOBILE", [("angular", "Angular"), ("react", "React"), ("redux", "Redux"), ("dotnet", ".NET MAUI"),
+                           ("blazor", "Blazor"), ("bootstrap", "Bootstrap"), ("tailwindcss", "Tailwind")]),
+    ("BACKEND & DATA", [("dotnet", "ASP.NET Core"), ("nodedotjs", "Node.js"), ("express", "Express.js"),
+                        ("signalr", "SignalR"), ("socketdotio", "Socket.IO"), ("jsonwebtokens", "JWT"),
+                        ("sqlserver", "SQL Server"), ("postgresql", "PostgreSQL"), ("mysql", "MySQL"),
+                        ("mongodb", "MongoDB"), ("typeorm", "TypeORM"), ("fastapi", "FastAPI")]),
+    ("TOOLS & CLOUD", [("git", "Git"), ("github", "GitHub"), ("docker", "Docker"), ("jenkins", "Jenkins"),
+                       ("postman", "Postman"), ("swagger", "Swagger"), ("figma", "Figma"), ("firebase", "Firebase"),
+                       ("googlemaps", "Google Maps"), ("azure", "Azure"), ("jira", "Jira"), ("vite", "Vite"),
+                       ("pytorch", "PyTorch")]),
 ]
 
 PROJECTS = [
@@ -86,6 +93,8 @@ PROJECTS = [
      "Rule-based NLP engine that parses fitness prompts and recommends workout videos via the YouTube API."),
 ]
 
+PROJECT_ICONS = {'teamsync': ['react', 'nodedotjs', 'express', 'mongodb', 'socketdotio'], 'rentall': ['dotnet', 'angular', 'stripe', 'jsonwebtokens', 'swagger'], 'fitbot': ['dotnet', 'react', 'fastapi', 'pytorch', 'docker'], 'chronicles': ['dotnet', 'kotlin'], 'wise': ['react', 'nodedotjs', 'express', 'postgresql', 'redux'], 'skillhunt': ['dotnet', 'sqlserver', 'docker'], 'weather': ['kotlin', 'androidstudio'], 'election': ['csharp', 'sqlserver'], 'youtube': ['react', 'nodedotjs', 'youtube']}
+
 SECTIONS = [("about", "ABOUT ME", "user"), ("spotlight", "SPOTLIGHT", "pulse"), ("experience", "EXPERIENCE", "briefcase"),
             ("stack", "TECH STACK", "chip"), ("projects", "FEATURED PROJECTS", "grid"),
             ("activity", "GITHUB ACTIVITY", "pulse"), ("certs", "CERTIFICATIONS", "cert")]
@@ -100,158 +109,167 @@ def write(name, dark, svg):
         f.write(svg)
 
 
-def text_lines(lines, x, y, t, size=10.5, color=None, lh=16, weight=400):
+def text_lines(lines, x, y, t, size=12.5, color=None, lh=19, weight=400):
     return "".join(f'<text x="{x}" y="{y + i * lh}" fill="{color or t["text"]}" font-size="{size}" '
                    f'font-weight="{weight}">{escape(l)}</text>' for i, l in enumerate(lines))
 
 
-def banner(t):
-    gl = glow_attr(t, "b")
-    ticks = "".join(f'<rect x="{26 + i * 9}" y="{78 - (i % 3) * 5}" width="4" height="{8 + (i % 3) * 5}" '
-                    f'fill="{t["accent"]}" opacity="{.25 + .08 * (i % 5)}"/>' for i in range(9))
-    ticks_r = "".join(f'<rect x="{W - 26 - 4 - i * 9}" y="{78 - (i % 3) * 5}" width="4" height="{8 + (i % 3) * 5}" '
-                      f'fill="{t["accent2"]}" opacity="{.25 + .08 * (i % 5)}"/>' for i in range(9))
-    body = (f'<g class="a">{ticks}{ticks_r}'
-            f'<line x1="26" y1="40" x2="190" y2="40" stroke="{t["edge"]}" stroke-opacity=".5"/>'
-            f'<line x1="{W - 190}" y1="40" x2="{W - 26}" y2="40" stroke="{t["edge"]}" stroke-opacity=".5"/>'
-            f'<line x1="26" y1="110" x2="190" y2="110" stroke="{t["edge"]}" stroke-opacity=".5"/>'
-            f'<line x1="{W - 190}" y1="110" x2="{W - 26}" y2="110" stroke="{t["edge"]}" stroke-opacity=".5"/>'
-            f'<text x="{W / 2}" y="87" fill="{t["title"]}" font-size="38" font-weight="700" letter-spacing="9" '
-            f'text-anchor="middle"{gl}>ADEEBA MAQBOOL</text></g>')
-    return frame(W, 150, t, "b", body)
-
-
-def section_header(label, ic, idx, t):
-    body = (f'<g class="a">{icon(ic, 4, 11, t["accent"], 18)}'
-            f'<text x="32" y="25" fill="{t["title"]}" font-size="14" font-weight="700" letter-spacing="3"'
-            f'{glow_attr(t, "h")}>{escape(label)}</text>'
-            f'<text x="{W - 6}" y="25" fill="{t["muted"]}" font-size="10" letter-spacing="2" text-anchor="end">'
-            f'{idx:02d}</text>'
-            f'<line x1="{32 + len(label) * 11 + 14}" y1="20" x2="{W - 44}" y2="20" stroke="{t["edge"]}" '
-            f'stroke-opacity=".45"/><rect x="{W - 44}" y="17" width="6" height="6" fill="{t["accent"]}"/>'
-            f'<rect x="4" y="38" width="60" height="2" fill="url(#ach)"/></g>')
-    return plain(W, 44, t, "h", body)
+def rule(x1, x2, y, t, uid):
+    return (f'<line x1="{x1}" y1="{y}" x2="{x2}" y2="{y}" stroke="{t["edge"]}" stroke-opacity=".5"/>'
+            f'<rect x="{x1}" y="{y - 1}" width="56" height="3" fill="url(#ac{uid})"/>')
 
 
 def plain(w, h, t, uid, body):
-    """Frameless SVG (shares CSS + gradients with HUD frame)."""
+    """Frameless SVG that still carries the shared CSS and gradients."""
     full = frame(w, h, t, uid, body)
-    # strip the polygon frame + brackets, keep defs/css/body
-    start = full.index('<polygon')
-    end = full.index('<g class="a">')
-    return full[:start] + full[end:]
+    return full[:full.index('<polygon')] + full[full.index('<g class="a">'):]
 
 
-def button(label, ic, t):
-    w, h = 172, 40
-    body = (f'<g class="a">{icon(ic, 18, 12, t["accent"], 16)}'
-            f'<text x="44" y="25" fill="{t["title"]}" font-size="11" font-weight="700" letter-spacing="2.2">'
-            f'{label}</text></g>')
+def banner(t):
+    gl = glow_attr(t, "b")
+    bars = lambda xs, col: "".join(
+        f'<rect x="{x}" y="{82 - (i % 3) * 6}" width="5" height="{10 + (i % 3) * 6}" fill="{col}" '
+        f'opacity="{.3 + .09 * (i % 5)}"/>' for i, x in enumerate(xs))
+    left = bars([26 + i * 10 for i in range(9)], t["accent"])
+    right = bars([W - 31 - i * 10 for i in range(9)], t["accent2"])
+    lines = "".join(f'<line x1="{x1}" y1="{y}" x2="{x2}" y2="{y}" stroke="{t["edge"]}" stroke-opacity=".6"/>'
+                    for y in (40, 116) for x1, x2 in ((26, 190), (W - 190, W - 26)))
+    body = (f'<g class="a">{left}{right}{lines}'
+            f'<text x="{W / 2}" y="92" fill="{t["title"]}" font-size="46" font-weight="800" letter-spacing="10" '
+            f'text-anchor="middle"{gl}>ADEEBA MAQBOOL</text></g>')
+    return frame(W, 156, t, "b", body)
+
+
+def section_header(label, ic, idx, t):
+    lw = len(label) * (17 * 0.6 + 3.4)
+    body = (f'<g class="a">{icon(ic, 4, 11, t["accent"], 24)}'
+            f'<text x="40" y="30" fill="{t["title"]}" font-size="18" font-weight="800" letter-spacing="3.4"'
+            f'{glow_attr(t, "h")}>{escape(label)}</text>'
+            f'<text x="{W - 6}" y="30" fill="{t["muted"]}" font-size="12" letter-spacing="2" text-anchor="end">'
+            f'{idx:02d}</text>'
+            f'<line x1="{40 + lw + 16}" y1="24" x2="{W - 52}" y2="24" stroke="{t["edge"]}" stroke-opacity=".55"/>'
+            f'<rect x="{W - 52}" y="20" width="8" height="8" fill="{t["accent"]}"/>'
+            f'<rect x="4" y="44" width="70" height="3" fill="url(#ach)"/></g>')
+    return plain(W, 52, t, "h", body)
+
+
+def button(label, ic, t, logo=None):
+    w, h = 196, 48
+    mark = brand(logo, 20, 11, 26, t) if logo else icon(ic, 20, 11, t["accent"], 26)
+    body = (f'<g class="a">{mark}<text x="58" y="29" fill="{t["title"]}" font-size="13.5" font-weight="800" '
+            f'letter-spacing="2.4">{label}</text></g>')
     return frame(w, h, t, "u", body)
 
 
 def status(t):
-    w, h = 360, 34
-    body = (f'<g class="a"><circle cx="22" cy="17" r="3.5" fill="{t["accent"]}"{glow_attr(t, "t")}/>'
-            f'<text x="34" y="21" fill="{t["title"]}" font-size="10" font-weight="700" letter-spacing="1.8">'
+    w, h = 420, 40
+    body = (f'<g class="a"><circle cx="24" cy="20" r="4.5" fill="{t["accent"]}"{glow_attr(t, "t")}/>'
+            f'<text x="38" y="25" fill="{t["title"]}" font-size="12" font-weight="800" letter-spacing="2">'
             f'OPEN TO OPPORTUNITIES</text>'
-            f'<text x="{w - 18}" y="21" fill="{t["muted"]}" font-size="10" letter-spacing="1.5" text-anchor="end">'
+            f'<text x="{w - 20}" y="25" fill="{t["muted"]}" font-size="11.5" letter-spacing="1.6" text-anchor="end">'
             f'LAHORE, PK</text></g>')
     return frame(w, h, t, "t", body)
 
 
 def spotlight(t):
     d = SPOTLIGHT
-    y = 84
-    body = (f'<g class="a"><text x="26" y="33" fill="{t["title"]}" font-size="15" font-weight="700" letter-spacing="3"'
+    y = 92
+    body = (f'<g class="a"><text x="26" y="36" fill="{t["title"]}" font-size="19" font-weight="800" letter-spacing="3.5"'
             f'{glow_attr(t, "p")}>{d["name"]}</text>'
-            f'<text x="{W - 26}" y="33" fill="{t["accent"]}" font-size="9.5" letter-spacing="1.8" text-anchor="end">'
-            f'{d["sub"]}</text><line x1="26" y1="44" x2="{W - 26}" y2="44" stroke="{t["edge"]}" stroke-opacity=".35"/>'
-            f'<rect x="26" y="43" width="46" height="2" fill="url(#acp)"/></g>')
-    lines = wrap(d["blurb"], 118)
-    body += '<g class="a" style="animation-delay:.1s">' + text_lines(lines, 26, y, t, color=t["text"]) + "</g>"
-    y += len(lines) * 16 + 12
+            f'<text x="{W - 26}" y="36" fill="{t["accent"]}" font-size="11.5" font-weight="700" letter-spacing="1.8" '
+            f'text-anchor="end">{d["sub"]}</text>{rule(26, W - 26, 50, t, "p")}</g>')
+    lines = wrap(d["blurb"], 100)
+    body += '<g class="a" style="animation-delay:.1s">' + text_lines(lines, 26, y, t) + "</g>"
+    y += len(lines) * 19 + 14
     for i, (label, txt) in enumerate(d["points"]):
-        tl = wrap(txt, 88)
-        hgt = max(len(tl) * 15 + 14, 36)
+        tl = wrap(txt, 70)
+        hgt = max(len(tl) * 19 + 20, 46)
         body += (f'<g class="a" style="animation-delay:{.15 + i * .08:.2f}s">'
                  f'<rect x="26" y="{y}" width="{W - 52}" height="{hgt}" fill="{t["tile"]}" stroke="{t["edge"]}" '
-                 f'stroke-opacity=".3"/><rect x="26" y="{y}" width="3" height="{hgt}" fill="{t["accent"]}"/>'
-                 f'<text x="44" y="{y + 20}" fill="{t["accent"]}" font-size="9.5" font-weight="700" '
+                 f'stroke-opacity=".5"/><rect x="26" y="{y}" width="4" height="{hgt}" fill="{t["accent"]}"/>'
+                 f'<text x="46" y="{y + hgt / 2 + 4}" fill="{t["accent"]}" font-size="12" font-weight="800" '
                  f'letter-spacing="1.4">{label}</text>'
-                 + text_lines(tl, 228, y + 19, t, size=10.5, lh=15) + "</g>")
-        y += hgt + 8
-    cs, bottom = chips(d["tech"], 26, y + 6, W - 26, t)
+                 + text_lines(tl, 250, y + 22, t, lh=19) + "</g>")
+        y += hgt + 10
+    cs, bottom = chips(d["tech"], 26, y + 8, W - 26, t)
     body += f'<g class="a" style="animation-delay:.45s">{cs}</g>'
-    return frame(W, bottom + 24, t, "p", body)
+    return frame(W, bottom + 26, t, "p", body)
 
 
 def experience_card(e, t, n):
-    y = 88
-    body = (f'<g class="a"><text x="26" y="33" fill="{t["title"]}" font-size="14" font-weight="700" letter-spacing="2.5"'
+    y = 100
+    body = (f'<g class="a"><text x="26" y="36" fill="{t["title"]}" font-size="18" font-weight="800" letter-spacing="3"'
             f'{glow_attr(t, f"e{n}")}>{e["role"]}</text>'
-            f'<text x="{W - 26}" y="33" fill="{t["accent"]}" font-size="10" letter-spacing="1.8" text-anchor="end">'
-            f'{e["when"]}</text>'
-            f'<text x="26" y="62" fill="{t["text"]}" font-size="11.5" font-weight="700">{escape(e["org"])}</text>'
-            f'<text x="{26 + len(e["org"]) * 7.2 + 14}" y="62" fill="{t["muted"]}" font-size="10.5">'
-            f'{escape(e["place"])}</text>'
-            f'<line x1="26" y1="44" x2="{W - 26}" y2="44" stroke="{t["edge"]}" stroke-opacity=".35"/>'
-            f'<rect x="26" y="43" width="46" height="2" fill="url(#ace{n})"/></g>')
+            f'<text x="{W - 26}" y="36" fill="{t["accent"]}" font-size="12" font-weight="700" letter-spacing="1.8" '
+            f'text-anchor="end">{e["when"]}</text>'
+            f'<text x="26" y="73" fill="{t["title"]}" font-size="14" font-weight="800">{escape(e["org"])}</text>'
+            f'<text x="{26 + len(e["org"]) * 8.4 + 16}" y="73" fill="{t["muted"]}" font-size="12.5">'
+            f'{escape(e["place"])}</text>{rule(26, W - 26, 50, t, f"e{n}")}</g>')
     for i, b in enumerate(e["bullets"]):
-        tl = wrap(b, 112)
+        tl = wrap(b, 98)
         body += (f'<g class="a" style="animation-delay:{.1 + i * .08:.2f}s">'
-                 f'<rect x="28" y="{y - 8}" width="6" height="6" fill="{t["accent"]}"/>'
-                 + text_lines(tl, 46, y, t, lh=15) + "</g>")
-        y += len(tl) * 15 + 9
-    return frame(W, y + 8, t, f"e{n}", body)
+                 f'<rect x="28" y="{y - 9}" width="8" height="8" fill="{t["accent"]}"/>'
+                 + text_lines(tl, 48, y, t, lh=19) + "</g>")
+        y += len(tl) * 19 + 11
+    return frame(W, y + 10, t, f"e{n}", body)
 
 
 def skills_card(t):
-    y = 28
+    tw, th, gap, per = 106, 96, 8, 7
+    y = 26
     body = ""
-    for i, (label, items) in enumerate(SKILLS):
-        cs, bottom = chips(items, 190, y, W - 26, t)
-        body += (f'<g class="a" style="animation-delay:{i * .08:.2f}s">'
-                 f'<text x="26" y="{y + 13}" fill="{t["accent"]}" font-size="10" font-weight="700" '
-                 f'letter-spacing="1.8">{escape(label)}</text>{cs}</g>')
-        y = bottom + 20
-        if i < len(SKILLS) - 1:
-            body += (f'<line x1="26" y1="{y - 10}" x2="{W - 26}" y2="{y - 10}" stroke="{t["edge"]}" '
-                     f'stroke-opacity=".2" stroke-dasharray="3 4"/>')
-    return frame(W, y - 4, t, "k", body)
+    n = 0
+    for label, items in SKILLS:
+        body += (f'<g class="a"><text x="26" y="{y + 12}" fill="{t["accent"]}" font-size="12" font-weight="800" '
+                 f'letter-spacing="2.4">{escape(label)}</text>'
+                 f'<line x1="{26 + len(label) * 9.6 + 14}" y1="{y + 8}" x2="{W - 26}" y2="{y + 8}" '
+                 f'stroke="{t["edge"]}" stroke-opacity=".4"/></g>')
+        y += 28
+        for i, (slug, name) in enumerate(items):
+            x, yy = 26 + (i % per) * (tw + gap), y + (i // per) * (th + gap)
+            body += (f'<g class="a" style="animation-delay:{.05 + n * .025:.3f}s">'
+                     f'<rect x="{x}" y="{yy}" width="{tw}" height="{th}" fill="{t["tile"]}" stroke="{t["edge"]}" '
+                     f'stroke-opacity=".5"/><rect x="{x}" y="{yy}" width="{tw}" height="3" fill="url(#ack)"/>'
+                     f'{brand(slug, x + tw / 2 - 23, yy + 15, 46, t)}'
+                     f'<text x="{x + tw / 2}" y="{yy + 84}" fill="{t["title"]}" font-size="12" font-weight="700" '
+                     f'text-anchor="middle">{escape(name)}</text></g>')
+            n += 1
+        rows = (len(items) + per - 1) // per
+        y += rows * (th + gap) + 12
+    return frame(W, y - 2, t, "k", body)
 
 
 def project_card(pid, name, stack, desc, t, badge=None):
     w = 398
-    tl = wrap(desc, 56)[:3]
+    tl = wrap(desc, 47)[:4]
     tag = ""
     if badge:
-        bw = len(badge) * 6.4 + 16
-        tag = (f'<rect x="{w - 26 - bw:.1f}" y="21" width="{bw:.1f}" height="17" fill="{t["tile"]}" stroke="{t["accent"]}"/>'
-               f'<text x="{w - 26 - bw / 2:.1f}" y="33" fill="{t["accent"]}" font-size="8.5" font-weight="700" '
-               f'letter-spacing="1.2" text-anchor="middle">{badge}</text>')
-    body = (f'<g class="a"><text x="26" y="33" fill="{t["title"]}" font-size="13" font-weight="700" letter-spacing="1.2"'
-            f'{glow_attr(t, pid)}>{escape(name.upper())}</text>'
-            f'{tag}<line x1="26" y1="44" x2="{w - 26}" y2="44" stroke="{t["edge"]}" stroke-opacity=".35"/>'
-            f'<rect x="26" y="43" width="46" height="2" fill="url(#ac{pid})"/>'
-            f'<text x="26" y="64" fill="{t["accent"]}" font-size="9.5" letter-spacing=".6">{escape(stack)}</text></g>'
-            f'<g class="a" style="animation-delay:.12s">' + text_lines(tl, 26, 88, t, lh=15) + "</g>"
-            f'<g class="a" style="animation-delay:.2s"><text x="26" y="150" fill="{t["accent"]}" font-size="9.5" '
-            f'font-weight="700" letter-spacing="1.8">VIEW REPOSITORY</text>'
-            f'<path d="M{w - 40} 145h12m-4-4l4 4-4 4" fill="none" stroke="{t["accent"]}" stroke-width="1.5"/></g>')
-    return frame(w, 166, t, pid, body)
+        bw = len(badge) * 7.6 + 18
+        tag = (f'<rect x="{w - 26 - bw:.1f}" y="20" width="{bw:.1f}" height="20" fill="{t["tile"]}" stroke="{t["accent"]}"/>'
+               f'<text x="{w - 26 - bw / 2:.1f}" y="34" fill="{t["accent"]}" font-size="10" font-weight="800" '
+               f'letter-spacing="1.3" text-anchor="middle">{badge}</text>')
+    icons = "".join(brand(s, 26 + i * 34, 60, 26, t) for i, s in enumerate(PROJECT_ICONS.get(pid, [])))
+    body = (f'<g class="a"><text x="26" y="35" fill="{t["title"]}" font-size="16" font-weight="800" letter-spacing="1.4"'
+            f'{glow_attr(t, pid)}>{escape(name.upper())}</text>{tag}{rule(26, w - 26, 50, t, pid)}</g>'
+            f'<g class="a" style="animation-delay:.1s">{icons}</g>'
+            f'<g class="a" style="animation-delay:.18s">' + text_lines(tl, 26, 116, t, size=12.5, lh=18) + "</g>"
+            f'<g class="a" style="animation-delay:.26s"><text x="26" y="204" fill="{t["accent"]}" font-size="11.5" '
+            f'font-weight="800" letter-spacing="2">VIEW REPOSITORY</text>'
+            f'<path d="M{w - 42} 198h14m-5-5l5 5-5 5" fill="none" stroke="{t["accent"]}" stroke-width="2"/></g>')
+    return frame(w, 222, t, pid, body)
 
 
 def footer(t):
-    body = (f'<g class="a"><text x="{W / 2}" y="36" fill="{t["title"]}" font-size="13" font-weight="700" '
-            f'letter-spacing="3" text-anchor="middle"{glow_attr(t, "f")}>LET\'S BUILD SOMETHING GREAT TOGETHER</text>'
-            f'<text x="{W / 2}" y="60" fill="{t["muted"]}" font-size="10.5" letter-spacing="1" text-anchor="middle">'
+    body = (f'<g class="a"><text x="{W / 2}" y="40" fill="{t["title"]}" font-size="16" font-weight="800" '
+            f'letter-spacing="3.4" text-anchor="middle"{glow_attr(t, "f")}>LET\'S BUILD SOMETHING GREAT TOGETHER</text>'
+            f'<text x="{W / 2}" y="68" fill="{t["muted"]}" font-size="12" letter-spacing="1.2" text-anchor="middle">'
             f'OPEN TO .NET, FULL-STACK AND BACKEND ROLES · LAHORE, PAKISTAN</text></g>')
-    return frame(W, 84, t, "f", body)
+    return frame(W, 96, t, "f", body)
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    logos = {"email": "gmail", "linkedin": "linkedin"}
     for dark in (False, True):
         t = THEMES[dark]
         write("banner", dark, banner(t))
@@ -260,7 +278,7 @@ def main():
         write("skills", dark, skills_card(t))
         write("footer", dark, footer(t))
         for key, label, ic in BUTTONS:
-            write(f"btn-{key}", dark, button(label, ic, t))
+            write(f"btn-{key}", dark, button(label, ic, t, logos.get(key)))
         for i, (key, label, ic) in enumerate(SECTIONS, 1):
             write(f"h-{key}", dark, section_header(label, ic, i, t))
         for n, e in enumerate(EXPERIENCE):

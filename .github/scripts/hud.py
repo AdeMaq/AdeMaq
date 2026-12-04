@@ -1,13 +1,23 @@
 """Shared HUD theme + SVG building blocks for all generated profile graphics."""
+import json
+import math
+import os
 import textwrap
 from xml.sax.saxutils import escape
 
+_HERE = os.path.dirname(os.path.abspath(__file__))
+# Brand logos from Simple Icons (CC0 data; logos remain trademarks of their owners).
+BRANDS = json.load(open(os.path.join(_HERE, "icon_paths.json")))
+# Brands Simple Icons does not carry: (monogram text, colour)
+MONOS = {"csharp": ("C#", "#B06EE0"), "sqlserver": ("SQL", "#CC2927"), "azure": ("Az", "#0078D4"),
+         "signalr": ("SR", "#1BA1E2"), "sql": ("SQL", "#7C8DA6")}
+
 THEMES = {
-    False: dict(bg1="#f5f9fd", bg2="#e8f0f8", edge="#0e7490", glow="#0891b2", title="#0b1b2e", text="#16314a",
-                muted="#5b7088", accent="#0891b2", accent2="#4f46e5", track="#cfdceb", tile="#ffffff", grid="#c9d8e8",
+    False: dict(bg1="#f5f9fd", bg2="#e8f0f8", edge="#0e7490", glow="#0891b2", title="#06121f", text="#0f2740",
+                muted="#41566d", accent="#0891b2", accent2="#4f46e5", track="#cfdceb", tile="#ffffff", grid="#c9d8e8",
                 fx=False),
-    True: dict(bg1="#060b16", bg2="#0b1424", edge="#1fb6d4", glow="#22d3ee", title="#e6f7ff", text="#bfe6f5",
-               muted="#6f8fa8", accent="#22d3ee", accent2="#818cf8", track="#12223a", tile="#0a1a2e", grid="#102338",
+    True: dict(bg1="#060b16", bg2="#0b1424", edge="#1fb6d4", glow="#22d3ee", title="#f2fbff", text="#d6f0fb",
+               muted="#9bb7cc", accent="#22d3ee", accent2="#818cf8", track="#12223a", tile="#0d2036", grid="#102338",
                fx=True),
 }
 FONT = "'JetBrains Mono','Fira Code','SF Mono',Consolas,'Courier New',monospace"
@@ -58,9 +68,9 @@ def frame(w, h, t, uid, body, tag=None, icon_name=None, status="ONLINE"):
     head = ""
     if tag:
         head = (f'<g class="a">{icon(icon_name, 26, 20, t["accent"], 16)}'
-                f'<text x="48" y="33" fill="{t["title"]}" font-size="13" font-weight="700" letter-spacing="2.2">'
+                f'<text x="48" y="33" fill="{t["title"]}" font-size="15" font-weight="800" letter-spacing="2.4">'
                 f'{escape(tag)}</text>'
-                f'<text x="{w - 26}" y="33" fill="{t["muted"]}" font-size="9" text-anchor="end" letter-spacing="1.5">'
+                f'<text x="{w - 26}" y="33" fill="{t["muted"]}" font-size="10.5" text-anchor="end" letter-spacing="1.5">'
                 f'{status}</text><circle cx="{w - 26 - 8 - len(status) * 7.4}" cy="30" r="3" fill="{t["accent"]}"/>'
                 f'<line x1="26" y1="44" x2="{w - 26}" y2="44" stroke="{t["edge"]}" stroke-opacity=".35"/>'
                 f'<rect x="26" y="43" width="46" height="2" fill="url(#ac{uid})"/></g>')
@@ -92,16 +102,63 @@ def wrap(text, width):
     return textwrap.wrap(text, width=width, break_long_words=False)
 
 
-def chips(items, x, y, max_x, t, size=9.5, gap=7, row_h=24):
-    """Flow tag chips left to right, wrapping at max_x. Returns (svg, bottom_y)."""
+def chips(items, x, y, max_x, t, size=11.5, gap=8):
+    """Flow tag chips left to right, wrapping at max_x. Items are str or (icon slug, label).
+    Returns (svg, bottom_y)."""
     out, cx, cy = "", x, y
-    cw = size * 0.6
+    cw, h = size * 0.6, round(size * 2.1)
     for it in items:
-        w = len(it) * cw + 16
+        slug, label = it if isinstance(it, tuple) else (None, it)
+        ic = h - 8 if slug else 0
+        w = len(label) * cw + 20 + (ic + 6 if slug else 0)
         if cx + w > max_x:
-            cx, cy = x, cy + row_h
-        out += (f'<rect x="{cx:.1f}" y="{cy}" width="{w:.1f}" height="18" fill="{t["tile"]}" stroke="{t["edge"]}" '
-                f'stroke-opacity=".45"/><rect x="{cx:.1f}" y="{cy}" width="2" height="18" fill="{t["accent"]}"/>'
-                f'<text x="{cx + 9:.1f}" y="{cy + 12.5}" fill="{t["text"]}" font-size="{size}">{escape(it)}</text>')
+            cx, cy = x, cy + h + 8
+        out += (f'<rect x="{cx:.1f}" y="{cy}" width="{w:.1f}" height="{h}" fill="{t["tile"]}" stroke="{t["edge"]}" '
+                f'stroke-opacity=".55"/><rect x="{cx:.1f}" y="{cy}" width="3" height="{h}" fill="{t["accent"]}"/>')
+        tx = cx + 12
+        if slug:
+            out += brand(slug, tx, cy + 4, ic, t)
+            tx += ic + 6
+        out += f'<text x="{tx:.1f}" y="{cy + h / 2 + size * .35:.1f}" fill="{t["text"]}" font-size="{size}" font-weight="600">{escape(label)}</text>'
         cx += w + gap
-    return out, cy + 18
+    return out, cy + h
+
+
+def _lum(hexv):
+    r, g, b = (int(hexv[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _mix(hexv, target, k):
+    return "#" + "".join(f"{round(int(hexv[i:i + 2], 16) * (1 - k) + target * k):02x}" for i in (0, 2, 4))
+
+
+def brand_color(hexv, t):
+    """Keep the brand hue but make sure it stays visible on the theme background."""
+    hexv = hexv.lstrip("#")
+    lum = _lum(hexv)
+    if t["fx"]:                       # dark theme: lift dark brands toward white
+        if lum < 0.08:
+            return t["title"]
+        if lum < 0.32:
+            return _mix(hexv, 255, 0.5 if lum < 0.2 else 0.35)
+    elif lum > 0.8:                   # light theme: darken pale brands
+        return _mix(hexv, 0, 0.28)
+    return "#" + hexv
+
+
+def brand(slug, x, y, size, t):
+    """Official logo (Simple Icons) or hexagon monogram, drawn at (x, y) in a size x size box."""
+    if slug in BRANDS:
+        b = BRANDS[slug]
+        return (f'<path transform="translate({x} {y}) scale({size / 24:.4f})" d="{b["path"]}" '
+                f'fill="{brand_color(b["hex"], t)}"/>')
+    text, col = MONOS[slug]
+    cx, cy, r = x + size / 2, y + size / 2, size / 2 - 1
+    pts = " ".join(f"{cx + r * math.cos(math.radians(60 * i - 30)):.1f},"
+                   f"{cy + r * math.sin(math.radians(60 * i - 30)):.1f}" for i in range(6))
+    col = brand_color(col.lstrip("#"), t)
+    fs = size * (0.34 if len(text) > 2 else 0.42)
+    return (f'<polygon points="{pts}" fill="{col}" fill-opacity=".16" stroke="{col}" stroke-width="{max(1.5, size / 22):.1f}"/>'
+            f'<text x="{cx}" y="{cy + fs * .36:.1f}" fill="{col}" font-size="{fs:.1f}" font-weight="800" '
+            f'text-anchor="middle" font-family="{FONT}">{escape(text)}</text>')

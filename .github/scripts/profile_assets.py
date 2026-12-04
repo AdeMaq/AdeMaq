@@ -3,6 +3,8 @@
 Run:  python3 .github/scripts/profile_assets.py assets
 Edit the DATA block below, re-run, commit the regenerated SVGs.
 """
+import base64
+import math
 import os
 import sys
 
@@ -125,18 +127,36 @@ def plain(w, h, t, uid, body):
     return full[:full.index('<polygon')] + full[full.index('<g class="a">'):]
 
 
+def avatar_data_uri():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "avatar.jpg")
+    with open(path, "rb") as f:
+        return "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()
+
+
 def banner(t):
     gl = glow_attr(t, "b")
-    bars = lambda xs, col: "".join(
-        f'<rect x="{x}" y="{82 - (i % 3) * 6}" width="5" height="{10 + (i % 3) * 6}" fill="{col}" '
-        f'opacity="{.3 + .09 * (i % 5)}"/>' for i, x in enumerate(xs))
-    left = bars([26 + i * 10 for i in range(9)], t["accent"])
-    right = bars([W - 31 - i * 10 for i in range(9)], t["accent2"])
-    lines = "".join(f'<line x1="{x1}" y1="{y}" x2="{x2}" y2="{y}" stroke="{t["edge"]}" stroke-opacity=".6"/>'
-                    for y in (40, 116) for x1, x2 in ((26, 190), (W - 190, W - 26)))
-    body = (f'<g class="a">{left}{right}{lines}'
-            f'<text x="{W / 2}" y="92" fill="{t["title"]}" font-size="50" font-weight="800" letter-spacing="10" '
-            f'text-anchor="middle"{gl}>ADEEBA MAQBOOL</text></g>')
+    nw = 480                       # fixed text length so the layout is identical in every font
+    group = 124 + 32 + nw
+    x0 = (W - group) / 2
+    cx, cy, r = x0 + 62, 78, 50
+    nx = x0 + 156
+    ticks = "".join(
+        f'<line x1="{cx + 56 * math.cos(math.radians(a)):.1f}" y1="{cy + 56 * math.sin(math.radians(a)):.1f}" '
+        f'x2="{cx + 62 * math.cos(math.radians(a)):.1f}" y2="{cy + 62 * math.sin(math.radians(a)):.1f}" '
+        f'stroke="{t["accent"]}" stroke-width="2.5"/>' for a in (0, 90, 180, 270))
+    photo = (f'<defs><clipPath id="av"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath></defs>'
+             f'<circle cx="{cx}" cy="{cy}" r="{r + 5}" fill="{t["tile"]}"/>'
+             f'<image href="{avatar_data_uri()}" x="{cx - r}" y="{cy - r}" width="{2 * r}" height="{2 * r}" '
+             f'preserveAspectRatio="xMidYMid slice" clip-path="url(#av)"/>'
+             f'<circle cx="{cx}" cy="{cy}" r="{r + 3}" fill="none" stroke="url(#acb)" stroke-width="3.5"{gl}/>'
+             f'<circle cx="{cx}" cy="{cy}" r="{r + 11}" fill="none" stroke="{t["edge"]}" stroke-opacity=".7" '
+             f'stroke-width="1.5" stroke-dasharray="2 6"/>{ticks}')
+    body = (f'<g class="a">{photo}'
+            f'<text x="{nx}" y="94" fill="{t["title"]}" font-size="44" font-weight="800" letter-spacing="8" '
+            f'textLength="{nw}" lengthAdjust="spacing"{gl}>ADEEBA MAQBOOL</text>'
+            f'<line x1="{nx}" y1="110" x2="{nx + nw - 14}" y2="110" stroke="{t["edge"]}" stroke-opacity=".6"/>'
+            f'<rect x="{nx}" y="108.5" width="64" height="3" fill="url(#acb)"/>'
+            f'<rect x="{nx + nw - 8}" y="106" width="8" height="8" fill="{t["accent"]}"/></g>')
     return frame(W, 156, t, "b", body)
 
 

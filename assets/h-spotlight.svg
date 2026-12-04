@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="44" viewBox="0 0 850 44" font-family="'JetBrains Mono','Fira Code','SF Mono',Consolas,'Courier New',monospace">
+<style>
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes ring{from{stroke-dashoffset:var(--c)}to{stroke-dashoffset:var(--o)}}
+@keyframes scan{from{transform:translateX(-80px);opacity:.5}to{transform:translateX(var(--w));opacity:0}}
+.a{opacity:0;animation:rise .55s ease-out forwards}
+.g{transform-box:fill-box;transform-origin:left;animation:grow .9s ease-out both}
+.sc{animation:scan 1.8s ease-in-out .2s both}
+@media (prefers-reduced-motion:reduce){.a{opacity:1;animation:none}.g{animation:none}.sc{display:none}}
+</style><defs><linearGradient id="bgh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5f9fd"/><stop offset="1" stop-color="#e8f0f8"/></linearGradient><linearGradient id="ach" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0891b2"/><stop offset="1" stop-color="#4f46e5"/></linearGradient><linearGradient id="swh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0891b2" stop-opacity="0"/><stop offset="1" stop-color="#0891b2" stop-opacity=".35"/></linearGradient><pattern id="dgh" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#c9d8e8"/></pattern></defs><g class="a"><g transform="translate(4 11) scale(1.125)" fill="none" stroke="#0891b2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" color="#0891b2"><path d="M1 8h3l1.800-4.500L9 12.500 10.800 8H15"/></g><text x="32" y="25" fill="#0b1b2e" font-size="14" font-weight="700" letter-spacing="3">SPOTLIGHT</text><text x="844" y="25" fill="#5b7088" font-size="10" letter-spacing="2" text-anchor="end">02</text><line x1="145" y1="20" x2="806" y2="20" stroke="#0e7490" stroke-opacity=".45"/><rect x="806" y="17" width="6" height="6" fill="#0891b2"/><rect x="4" y="38" width="60" height="2" fill="url(#ach)"/></g></svg>

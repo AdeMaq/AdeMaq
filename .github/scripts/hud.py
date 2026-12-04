@@ -68,10 +68,10 @@ def frame(w, h, t, uid, body, tag=None, icon_name=None, status="ONLINE"):
     head = ""
     if tag:
         head = (f'<g class="a">{icon(icon_name, 26, 20, t["accent"], 16)}'
-                f'<text x="48" y="33" fill="{t["title"]}" font-size="15" font-weight="800" letter-spacing="2.4">'
+                f'<text x="48" y="33" fill="{t["title"]}" font-size="17" font-weight="800" letter-spacing="2.4">'
                 f'{escape(tag)}</text>'
-                f'<text x="{w - 26}" y="33" fill="{t["muted"]}" font-size="10.5" text-anchor="end" letter-spacing="1.5">'
-                f'{status}</text><circle cx="{w - 26 - 8 - len(status) * 7.4}" cy="30" r="3" fill="{t["accent"]}"/>'
+                f'<text x="{w - 26}" y="33" fill="{t["muted"]}" font-size="12" text-anchor="end" letter-spacing="1.4">'
+                f'{status}</text><circle cx="{w - 26 - 9 - len(status) * 8.4}" cy="30" r="3" fill="{t["accent"]}"/>'
                 f'<line x1="26" y1="44" x2="{w - 26}" y2="44" stroke="{t["edge"]}" stroke-opacity=".35"/>'
                 f'<rect x="26" y="43" width="46" height="2" fill="url(#ac{uid})"/></g>')
     glow = (f'<filter id="gl{uid}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.3" result="b"/>'
@@ -102,7 +102,7 @@ def wrap(text, width):
     return textwrap.wrap(text, width=width, break_long_words=False)
 
 
-def chips(items, x, y, max_x, t, size=11.5, gap=8):
+def chips(items, x, y, max_x, t, size=13.5, gap=9):
     """Flow tag chips left to right, wrapping at max_x. Items are str or (icon slug, label).
     Returns (svg, bottom_y)."""
     out, cx, cy = "", x, y

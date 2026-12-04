@@ -109,7 +109,7 @@ def write(name, dark, svg):
         f.write(svg)
 
 
-def text_lines(lines, x, y, t, size=12.5, color=None, lh=19, weight=400):
+def text_lines(lines, x, y, t, size=14.5, color=None, lh=22, weight=400):
     return "".join(f'<text x="{x}" y="{y + i * lh}" fill="{color or t["text"]}" font-size="{size}" '
                    f'font-weight="{weight}">{escape(l)}</text>' for i, l in enumerate(lines))
 
@@ -135,17 +135,17 @@ def banner(t):
     lines = "".join(f'<line x1="{x1}" y1="{y}" x2="{x2}" y2="{y}" stroke="{t["edge"]}" stroke-opacity=".6"/>'
                     for y in (40, 116) for x1, x2 in ((26, 190), (W - 190, W - 26)))
     body = (f'<g class="a">{left}{right}{lines}'
-            f'<text x="{W / 2}" y="92" fill="{t["title"]}" font-size="46" font-weight="800" letter-spacing="10" '
+            f'<text x="{W / 2}" y="92" fill="{t["title"]}" font-size="50" font-weight="800" letter-spacing="10" '
             f'text-anchor="middle"{gl}>ADEEBA MAQBOOL</text></g>')
     return frame(W, 156, t, "b", body)
 
 
 def section_header(label, ic, idx, t):
-    lw = len(label) * (17 * 0.6 + 3.4)
+    lw = len(label) * (20 * 0.6 + 3.6)
     body = (f'<g class="a">{icon(ic, 4, 11, t["accent"], 24)}'
-            f'<text x="40" y="30" fill="{t["title"]}" font-size="18" font-weight="800" letter-spacing="3.4"'
+            f'<text x="40" y="30" fill="{t["title"]}" font-size="20" font-weight="800" letter-spacing="3.6"'
             f'{glow_attr(t, "h")}>{escape(label)}</text>'
-            f'<text x="{W - 6}" y="30" fill="{t["muted"]}" font-size="12" letter-spacing="2" text-anchor="end">'
+            f'<text x="{W - 6}" y="30" fill="{t["muted"]}" font-size="14" letter-spacing="2" text-anchor="end">'
             f'{idx:02d}</text>'
             f'<line x1="{40 + lw + 16}" y1="24" x2="{W - 52}" y2="24" stroke="{t["edge"]}" stroke-opacity=".55"/>'
             f'<rect x="{W - 52}" y="20" width="8" height="8" fill="{t["accent"]}"/>'
@@ -154,84 +154,84 @@ def section_header(label, ic, idx, t):
 
 
 def button(label, ic, t, logo=None):
-    w, h = 196, 48
-    mark = brand(logo, 20, 11, 26, t) if logo else icon(ic, 20, 11, t["accent"], 26)
-    body = (f'<g class="a">{mark}<text x="58" y="29" fill="{t["title"]}" font-size="13.5" font-weight="800" '
+    w, h = 214, 52
+    mark = brand(logo, 20, 12, 28, t) if logo else icon(ic, 20, 12, t["accent"], 28)
+    body = (f'<g class="a">{mark}<text x="62" y="32" fill="{t["title"]}" font-size="15.5" font-weight="800" '
             f'letter-spacing="2.4">{label}</text></g>')
     return frame(w, h, t, "u", body)
 
 
 def status(t):
-    w, h = 420, 40
-    body = (f'<g class="a"><circle cx="24" cy="20" r="4.5" fill="{t["accent"]}"{glow_attr(t, "t")}/>'
-            f'<text x="38" y="25" fill="{t["title"]}" font-size="12" font-weight="800" letter-spacing="2">'
+    w, h = 470, 46
+    body = (f'<g class="a"><circle cx="26" cy="23" r="5" fill="{t["accent"]}"{glow_attr(t, "t")}/>'
+            f'<text x="42" y="28" fill="{t["title"]}" font-size="14" font-weight="800" letter-spacing="2">'
             f'OPEN TO OPPORTUNITIES</text>'
-            f'<text x="{w - 20}" y="25" fill="{t["muted"]}" font-size="11.5" letter-spacing="1.6" text-anchor="end">'
+            f'<text x="{w - 20}" y="28" fill="{t["muted"]}" font-size="13.5" letter-spacing="1.6" text-anchor="end">'
             f'LAHORE, PK</text></g>')
     return frame(w, h, t, "t", body)
 
 
 def spotlight(t):
     d = SPOTLIGHT
-    y = 92
-    body = (f'<g class="a"><text x="26" y="36" fill="{t["title"]}" font-size="19" font-weight="800" letter-spacing="3.5"'
+    y = 96
+    body = (f'<g class="a"><text x="26" y="37" fill="{t["title"]}" font-size="21" font-weight="800" letter-spacing="3.5"'
             f'{glow_attr(t, "p")}>{d["name"]}</text>'
-            f'<text x="{W - 26}" y="36" fill="{t["accent"]}" font-size="11.5" font-weight="700" letter-spacing="1.8" '
+            f'<text x="{W - 26}" y="37" fill="{t["accent"]}" font-size="12.5" font-weight="700" letter-spacing="1.4" '
             f'text-anchor="end">{d["sub"]}</text>{rule(26, W - 26, 50, t, "p")}</g>')
-    lines = wrap(d["blurb"], 100)
+    lines = wrap(d["blurb"], 88)
     body += '<g class="a" style="animation-delay:.1s">' + text_lines(lines, 26, y, t) + "</g>"
-    y += len(lines) * 19 + 14
+    y += len(lines) * 22 + 14
     for i, (label, txt) in enumerate(d["points"]):
-        tl = wrap(txt, 70)
-        hgt = max(len(tl) * 19 + 20, 46)
+        tl = wrap(txt, 60)
+        hgt = max(len(tl) * 22 + 22, 52)
         body += (f'<g class="a" style="animation-delay:{.15 + i * .08:.2f}s">'
                  f'<rect x="26" y="{y}" width="{W - 52}" height="{hgt}" fill="{t["tile"]}" stroke="{t["edge"]}" '
                  f'stroke-opacity=".5"/><rect x="26" y="{y}" width="4" height="{hgt}" fill="{t["accent"]}"/>'
-                 f'<text x="46" y="{y + hgt / 2 + 4}" fill="{t["accent"]}" font-size="12" font-weight="800" '
-                 f'letter-spacing="1.4">{label}</text>'
-                 + text_lines(tl, 250, y + 22, t, lh=19) + "</g>")
+                 f'<text x="46" y="{y + hgt / 2 + 5}" fill="{t["accent"]}" font-size="13" font-weight="800" '
+                 f'letter-spacing="1.2">{label}</text>'
+                 + text_lines(tl, 272, y + 26, t, lh=22) + "</g>")
         y += hgt + 10
-    cs, bottom = chips(d["tech"], 26, y + 8, W - 26, t)
+    cs, bottom = chips(d["tech"], 26, y + 8, W - 26, t, size=12.5, gap=8)
     body += f'<g class="a" style="animation-delay:.45s">{cs}</g>'
     return frame(W, bottom + 26, t, "p", body)
 
 
 def experience_card(e, t, n):
-    y = 100
-    body = (f'<g class="a"><text x="26" y="36" fill="{t["title"]}" font-size="18" font-weight="800" letter-spacing="3"'
+    y = 104
+    body = (f'<g class="a"><text x="26" y="37" fill="{t["title"]}" font-size="20" font-weight="800" letter-spacing="3"'
             f'{glow_attr(t, f"e{n}")}>{e["role"]}</text>'
-            f'<text x="{W - 26}" y="36" fill="{t["accent"]}" font-size="12" font-weight="700" letter-spacing="1.8" '
+            f'<text x="{W - 26}" y="37" fill="{t["accent"]}" font-size="14" font-weight="700" letter-spacing="1.6" '
             f'text-anchor="end">{e["when"]}</text>'
-            f'<text x="26" y="73" fill="{t["title"]}" font-size="14" font-weight="800">{escape(e["org"])}</text>'
-            f'<text x="{26 + len(e["org"]) * 8.4 + 16}" y="73" fill="{t["muted"]}" font-size="12.5">'
+            f'<text x="26" y="77" fill="{t["title"]}" font-size="16" font-weight="800">{escape(e["org"])}</text>'
+            f'<text x="{26 + len(e["org"]) * 9.8 + 18}" y="77" fill="{t["muted"]}" font-size="14.5">'
             f'{escape(e["place"])}</text>{rule(26, W - 26, 50, t, f"e{n}")}</g>')
     for i, b in enumerate(e["bullets"]):
-        tl = wrap(b, 98)
+        tl = wrap(b, 84)
         body += (f'<g class="a" style="animation-delay:{.1 + i * .08:.2f}s">'
-                 f'<rect x="28" y="{y - 9}" width="8" height="8" fill="{t["accent"]}"/>'
-                 + text_lines(tl, 48, y, t, lh=19) + "</g>")
-        y += len(tl) * 19 + 11
+                 f'<rect x="28" y="{y - 10}" width="9" height="9" fill="{t["accent"]}"/>'
+                 + text_lines(tl, 50, y, t, lh=22) + "</g>")
+        y += len(tl) * 22 + 13
     return frame(W, y + 10, t, f"e{n}", body)
 
 
 def skills_card(t):
-    tw, th, gap, per = 106, 96, 8, 7
+    tw, th, gap, per = 106, 106, 8, 7
     y = 26
     body = ""
     n = 0
     for label, items in SKILLS:
-        body += (f'<g class="a"><text x="26" y="{y + 12}" fill="{t["accent"]}" font-size="12" font-weight="800" '
-                 f'letter-spacing="2.4">{escape(label)}</text>'
-                 f'<line x1="{26 + len(label) * 9.6 + 14}" y1="{y + 8}" x2="{W - 26}" y2="{y + 8}" '
+        body += (f'<g class="a"><text x="26" y="{y + 13}" fill="{t["accent"]}" font-size="14" font-weight="800" '
+                 f'letter-spacing="2.2">{escape(label)}</text>'
+                 f'<line x1="{26 + len(label) * 11.2 + 14}" y1="{y + 8}" x2="{W - 26}" y2="{y + 8}" '
                  f'stroke="{t["edge"]}" stroke-opacity=".4"/></g>')
-        y += 28
+        y += 32
         for i, (slug, name) in enumerate(items):
             x, yy = 26 + (i % per) * (tw + gap), y + (i // per) * (th + gap)
             body += (f'<g class="a" style="animation-delay:{.05 + n * .025:.3f}s">'
                      f'<rect x="{x}" y="{yy}" width="{tw}" height="{th}" fill="{t["tile"]}" stroke="{t["edge"]}" '
                      f'stroke-opacity=".5"/><rect x="{x}" y="{yy}" width="{tw}" height="3" fill="url(#ack)"/>'
-                     f'{brand(slug, x + tw / 2 - 23, yy + 15, 46, t)}'
-                     f'<text x="{x + tw / 2}" y="{yy + 84}" fill="{t["title"]}" font-size="12" font-weight="700" '
+                     f'{brand(slug, x + tw / 2 - 25, yy + 15, 50, t)}'
+                     f'<text x="{x + tw / 2}" y="{yy + 92}" fill="{t["title"]}" font-size="13.5" font-weight="700" '
                      f'text-anchor="middle">{escape(name)}</text></g>')
             n += 1
         rows = (len(items) + per - 1) // per
@@ -239,32 +239,36 @@ def skills_card(t):
     return frame(W, y - 2, t, "k", body)
 
 
-def project_card(pid, name, stack, desc, t, badge=None):
+def project_lines(desc):
+    return wrap(desc, 40)[:5]
+
+
+def project_card(pid, name, stack, desc, t, badge=None, height=250):
     w = 398
-    tl = wrap(desc, 47)[:4]
+    tl = project_lines(desc)
     tag = ""
     if badge:
-        bw = len(badge) * 7.6 + 18
-        tag = (f'<rect x="{w - 26 - bw:.1f}" y="20" width="{bw:.1f}" height="20" fill="{t["tile"]}" stroke="{t["accent"]}"/>'
-               f'<text x="{w - 26 - bw / 2:.1f}" y="34" fill="{t["accent"]}" font-size="10" font-weight="800" '
-               f'letter-spacing="1.3" text-anchor="middle">{badge}</text>')
-    icons = "".join(brand(s, 26 + i * 34, 60, 26, t) for i, s in enumerate(PROJECT_ICONS.get(pid, [])))
-    body = (f'<g class="a"><text x="26" y="35" fill="{t["title"]}" font-size="16" font-weight="800" letter-spacing="1.4"'
+        bw = len(badge) * 8.4 + 20
+        tag = (f'<rect x="{w - 26 - bw:.1f}" y="19" width="{bw:.1f}" height="23" fill="{t["tile"]}" stroke="{t["accent"]}"/>'
+               f'<text x="{w - 26 - bw / 2:.1f}" y="35" fill="{t["accent"]}" font-size="11.5" font-weight="800" '
+               f'letter-spacing="1.2" text-anchor="middle">{badge}</text>')
+    icons = "".join(brand(s_, 26 + i * 40, 62, 30, t) for i, s_ in enumerate(PROJECT_ICONS.get(pid, [])))
+    body = (f'<g class="a"><text x="26" y="36" fill="{t["title"]}" font-size="18" font-weight="800" letter-spacing="1.2"'
             f'{glow_attr(t, pid)}>{escape(name.upper())}</text>{tag}{rule(26, w - 26, 50, t, pid)}</g>'
             f'<g class="a" style="animation-delay:.1s">{icons}</g>'
-            f'<g class="a" style="animation-delay:.18s">' + text_lines(tl, 26, 116, t, size=12.5, lh=18) + "</g>"
-            f'<g class="a" style="animation-delay:.26s"><text x="26" y="204" fill="{t["accent"]}" font-size="11.5" '
-            f'font-weight="800" letter-spacing="2">VIEW REPOSITORY</text>'
-            f'<path d="M{w - 42} 198h14m-5-5l5 5-5 5" fill="none" stroke="{t["accent"]}" stroke-width="2"/></g>')
-    return frame(w, 222, t, pid, body)
+            f'<g class="a" style="animation-delay:.18s">' + text_lines(tl, 26, 124, t, size=14, lh=21) + "</g>"
+            f'<g class="a" style="animation-delay:.26s"><text x="26" y="{height - 22}" fill="{t["accent"]}" font-size="13.5" '
+            f'font-weight="800" letter-spacing="1.8">VIEW REPOSITORY</text>'
+            f'<path d="M{w - 44} {height - 28}h16m-6-6l6 6-6 6" fill="none" stroke="{t["accent"]}" stroke-width="2.2"/></g>')
+    return frame(w, height, t, pid, body)
 
 
 def footer(t):
-    body = (f'<g class="a"><text x="{W / 2}" y="40" fill="{t["title"]}" font-size="16" font-weight="800" '
-            f'letter-spacing="3.4" text-anchor="middle"{glow_attr(t, "f")}>LET\'S BUILD SOMETHING GREAT TOGETHER</text>'
-            f'<text x="{W / 2}" y="68" fill="{t["muted"]}" font-size="12" letter-spacing="1.2" text-anchor="middle">'
+    body = (f'<g class="a"><text x="{W / 2}" y="42" fill="{t["title"]}" font-size="18" font-weight="800" '
+            f'letter-spacing="3" text-anchor="middle"{glow_attr(t, "f")}>LET\'S BUILD SOMETHING GREAT TOGETHER</text>'
+            f'<text x="{W / 2}" y="72" fill="{t["muted"]}" font-size="14" letter-spacing="1" text-anchor="middle">'
             f'OPEN TO .NET, FULL-STACK AND BACKEND ROLES · LAHORE, PAKISTAN</text></g>')
-    return frame(W, 96, t, "f", body)
+    return frame(W, 104, t, "f", body)
 
 
 def main():
@@ -283,8 +287,9 @@ def main():
             write(f"h-{key}", dark, section_header(label, ic, i, t))
         for n, e in enumerate(EXPERIENCE):
             write(f"exp-{n}", dark, experience_card(e, t, n))
+        card_h = 124 + max(len(project_lines(p[4])) for p in PROJECTS) * 21 + 58
         for pid, name, stack, url, desc, *badge in PROJECTS:
-            write(f"proj-{pid}", dark, project_card(pid, name, stack, desc, t, badge[0] if badge else None))
+            write(f"proj-{pid}", dark, project_card(pid, name, stack, desc, t, badge[0] if badge else None, card_h))
 
 
 if __name__ == "__main__":
